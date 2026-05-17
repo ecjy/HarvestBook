@@ -8,16 +8,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.harvestbook.di.LocalAppContainer
+import com.example.harvestbook.feature.onboarding.OnboardingViewModel
+import com.example.harvestbook.feature.onboarding.onboardingGraph
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppNavHost() {
     val container = LocalAppContainer.current
     val complete by container.onboardingPrefs.observeComplete().collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
 
     if (complete == null) {
         Scaffold { padding ->
@@ -26,14 +32,31 @@ fun AppNavHost() {
         return
     }
 
-    val startDest = if (complete == true) Routes.TODAY else Routes.ONBOARDING_WELCOME
     val navController = rememberNavController()
+    val startDest = if (complete == true) Routes.TODAY else Routes.ONBOARDING_WELCOME
+
+    val onboardingVm = remember {
+        OnboardingViewModel(
+            trackedApps = container.trackedAppRepository,
+            installedPackages = container.installedAppLookup.installedPackages(),
+        )
+    }
 
     NavHost(navController = navController, startDestination = startDest) {
-        composable(Routes.ONBOARDING_WELCOME) { Text("ONBOARDING WELCOME — todo") }
-        composable(Routes.ONBOARDING_USAGE) { Text("ONBOARDING USAGE — todo") }
-        composable(Routes.ONBOARDING_NOTIFICATIONS) { Text("ONBOARDING NOTIFICATIONS — todo") }
-        composable(Routes.ONBOARDING_APPS) { Text("ONBOARDING APPS — todo") }
+        onboardingGraph(
+            navController = navController,
+            viewModel = onboardingVm,
+            isUsageAccessGranted = { container.permissionChecker.isGranted() },
+            onComplete = {
+                scope.launch {
+                    container.onboardingPrefs.markComplete()
+                    container.scheduler.schedule()
+                    navController.navigate(Routes.TODAY) {
+                        popUpTo(Routes.ONBOARDING_WELCOME) { inclusive = true }
+                    }
+                }
+            },
+        )
         composable(Routes.TODAY) { Text("TODAY — todo") }
         composable(Routes.LIBRARY) { Text("LIBRARY — todo") }
         composable(Routes.SETTINGS) { Text("SETTINGS — todo") }
