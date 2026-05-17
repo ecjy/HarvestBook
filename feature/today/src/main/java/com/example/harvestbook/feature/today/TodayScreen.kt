@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WbSunny
 import com.example.harvestbook.core.domain.model.AppPresets
 import com.example.harvestbook.core.domain.model.ReadingSession
 import com.example.harvestbook.core.domain.usecase.TodaySummary
@@ -63,7 +65,14 @@ fun TodayScreen(
                 title = {
                     Text("Booklog", style = MaterialTheme.typography.titleLarge)
                 },
-                actions = { IconButton(onClick = onClickSettings) { Text("⚙") } },
+                actions = {
+                    IconButton(onClick = onClickSettings) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Outlined.WbSunny,
+                            contentDescription = "Settings",
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                 ),
