@@ -23,5 +23,12 @@ data class ReadingSessionEntity(
     val packageName: String,
     val startEpochMs: Long,
     val endEpochMs: Long,
-    val confirmed: Boolean = false
-)
+    val confirmed: Boolean = false,
+    val source: String = SOURCE_AUTO,
+    val photoUri: String? = null,
+) {
+    companion object {
+        const val SOURCE_AUTO = "auto"
+        const val SOURCE_MANUAL = "manual"
+    }
+}
