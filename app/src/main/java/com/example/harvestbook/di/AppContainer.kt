@@ -18,6 +18,7 @@ import com.example.harvestbook.core.domain.usecase.AttributeSession
 import com.example.harvestbook.core.domain.usecase.GetLibrary
 import com.example.harvestbook.core.domain.usecase.GetTodaySummary
 import com.example.harvestbook.core.domain.usecase.ReconcileSessions
+import com.example.harvestbook.core.tracking.notification.AttributionNotifier
 import com.example.harvestbook.core.tracking.permission.UsagePermissionChecker
 import com.example.harvestbook.core.tracking.usage.UsageStatsReader
 import com.example.harvestbook.core.tracking.worker.ReconciliationScheduler
@@ -49,11 +50,14 @@ class AppContainer(context: Context) {
 
     val usageReader = UsageStatsReader(appContext)
     val permissionChecker = UsagePermissionChecker(appContext)
+    val attributionNotifier = AttributionNotifier(appContext)
 
     val workerFactory = ReconciliationWorkerFactory(
         reader = usageReader,
         trackedApps = trackedAppRepository,
+        sessions = sessionRepository,
         reconcile = reconcileSessions,
+        notifier = attributionNotifier,
         clock = clock,
     )
 

@@ -11,9 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import com.example.harvestbook.di.LocalAppContainer
 import com.example.harvestbook.feature.onboarding.OnboardingViewModel
 import com.example.harvestbook.feature.onboarding.onboardingGraph
@@ -42,61 +45,93 @@ fun AppNavHost() {
         )
     }
 
-    NavHost(navController = navController, startDestination = startDest) {
-        onboardingGraph(
-            navController = navController,
-            viewModel = onboardingVm,
-            isUsageAccessGranted = { container.permissionChecker.isGranted() },
-            onComplete = {
-                scope.launch {
-                    container.onboardingPrefs.markComplete()
-                    container.scheduler.schedule()
-                    navController.navigate(Routes.TODAY) {
-                        popUpTo(Routes.ONBOARDING_WELCOME) { inclusive = true }
+    Scaffold(bottomBar = { BottomBar(navController) }) { padding ->
+        Box(Modifier.padding(padding)) {
+            NavHost(navController = navController, startDestination = startDest) {
+                onboardingGraph(
+                    navController = navController,
+                    viewModel = onboardingVm,
+                    isUsageAccessGranted = { container.permissionChecker.isGranted() },
+                    onComplete = {
+                        scope.launch {
+                            container.onboardingPrefs.markComplete()
+                            container.scheduler.schedule()
+                            navController.navigate(Routes.TODAY) {
+                                popUpTo(Routes.ONBOARDING_WELCOME) { inclusive = true }
+                            }
+                        }
+                    },
+                )
+                composable(Routes.TODAY) {
+                    val vm = remember {
+                        com.example.harvestbook.feature.today.TodayViewModel(
+                            getTodaySummary = container.getTodaySummary,
+                            isUsagePermissionGranted = { container.permissionChecker.isGranted() },
+                        )
                     }
+                    com.example.harvestbook.feature.today.TodayScreen(
+                        viewModel = vm,
+                        onClickUnattributed = { id -> navController.navigate(Routes.attribution(id)) },
+                        onClickSettings = { navController.navigate(Routes.SETTINGS) },
+                    )
                 }
-            },
-        )
-        composable(Routes.TODAY) {
-            val vm = remember {
-                com.example.harvestbook.feature.today.TodayViewModel(
-                    getTodaySummary = container.getTodaySummary,
-                    isUsagePermissionGranted = { container.permissionChecker.isGranted() },
-                )
+                composable(Routes.LIBRARY) {
+                    val vm = remember {
+                        com.example.harvestbook.feature.library.LibraryViewModel(
+                            getLibrary = container.getLibrary,
+                            addBookUseCase = container.addBook,
+                        )
+                    }
+                    com.example.harvestbook.feature.library.LibraryScreen(
+                        viewModel = vm,
+                        onClickBook = { id -> navController.navigate(Routes.bookDetail(id)) },
+                    )
+                }
+                composable(Routes.SETTINGS) {
+                    val vm = remember {
+                        com.example.harvestbook.ui.settings.SettingsViewModel(
+                            trackedApps = container.trackedAppRepository,
+                            isUsageGranted = { container.permissionChecker.isGranted() },
+                        )
+                    }
+                    com.example.harvestbook.ui.settings.SettingsScreen(viewModel = vm)
+                }
+                composable(Routes.BOOK_DETAIL) { backStackEntry ->
+                    val bookId = backStackEntry.arguments?.getString("bookId")?.toLongOrNull() ?: 0L
+                    val vm = remember(bookId) {
+                        com.example.harvestbook.feature.library.BookDetailViewModel(
+                            books = container.bookRepository,
+                            sessions = container.sessionRepository,
+                            bookId = bookId,
+                        )
+                    }
+                    com.example.harvestbook.feature.library.BookDetailScreen(
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = Routes.ATTRIBUTION,
+                    arguments = listOf(navArgument("sessionId") { type = NavType.LongType }),
+                    deepLinks = listOf(navDeepLink { uriPattern = "harvestbook://attribution/{sessionId}" }),
+                ) { backStackEntry ->
+                    val sessionId = backStackEntry.arguments?.getLong("sessionId") ?: return@composable
+                    val vm = remember(sessionId) {
+                        com.example.harvestbook.ui.attribution.AttributionViewModel(
+                            sessions = container.sessionRepository,
+                            books = container.bookRepository,
+                            appState = container.appStateRepository,
+                            attribute = container.attributeSession,
+                            addBookUseCase = container.addBook,
+                            sessionId = sessionId,
+                        )
+                    }
+                    com.example.harvestbook.ui.attribution.AttributionSheet(
+                        viewModel = vm,
+                        onDone = { navController.popBackStack() },
+                    )
+                }
             }
-            com.example.harvestbook.feature.today.TodayScreen(
-                viewModel = vm,
-                onClickUnattributed = { id -> navController.navigate(Routes.attribution(id)) },
-                onClickSettings = { navController.navigate(Routes.SETTINGS) },
-            )
         }
-        composable(Routes.LIBRARY) {
-            val vm = remember {
-                com.example.harvestbook.feature.library.LibraryViewModel(
-                    getLibrary = container.getLibrary,
-                    addBookUseCase = container.addBook,
-                )
-            }
-            com.example.harvestbook.feature.library.LibraryScreen(
-                viewModel = vm,
-                onClickBook = { id -> navController.navigate(Routes.bookDetail(id)) },
-            )
-        }
-        composable(Routes.SETTINGS) { Text("SETTINGS — todo") }
-        composable(Routes.BOOK_DETAIL) { backStackEntry ->
-            val bookId = backStackEntry.arguments?.getString("bookId")?.toLongOrNull() ?: 0L
-            val vm = remember(bookId) {
-                com.example.harvestbook.feature.library.BookDetailViewModel(
-                    books = container.bookRepository,
-                    sessions = container.sessionRepository,
-                    bookId = bookId,
-                )
-            }
-            com.example.harvestbook.feature.library.BookDetailScreen(
-                viewModel = vm,
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.ATTRIBUTION) { Text("ATTRIBUTION — todo") }
     }
 }

@@ -3,9 +3,11 @@ package com.example.harvestbook.core.tracking.worker
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.example.harvestbook.core.domain.repository.ReadingSessionRepository
 import com.example.harvestbook.core.domain.repository.TrackedAppRepository
 import com.example.harvestbook.core.domain.time.Clock
 import com.example.harvestbook.core.domain.usecase.ReconcileSessions
+import com.example.harvestbook.core.tracking.notification.AttributionNotifier
 import com.example.harvestbook.core.tracking.usage.SessionDetector
 import com.example.harvestbook.core.tracking.usage.UsageStatsReader
 import kotlinx.coroutines.flow.first
@@ -15,7 +17,9 @@ class ReconciliationWorker(
     params: WorkerParameters,
     private val reader: UsageStatsReader,
     private val trackedApps: TrackedAppRepository,
+    private val sessions: ReadingSessionRepository,
     private val reconcile: ReconcileSessions,
+    private val notifier: AttributionNotifier,
     private val clock: Clock,
 ) : CoroutineWorker(appContext, params) {
 
@@ -28,7 +32,15 @@ class ReconciliationWorker(
         val detector = SessionDetector(trackedPackages = tracked)
         val events = reader.readEventsBetween(from, now)
         val detected = detector.detect(events)
-        reconcile(detected)
+        val inserted = reconcile(detected)
+
+        if (inserted > 0) {
+            val unattributed = sessions.observeUnconfirmed().first()
+            val newOnes = unattributed.takeLast(inserted)
+            newOnes.forEach { s ->
+                notifier.notify(s.id, s.packageName, s.endEpochMs - s.startEpochMs)
+            }
+        }
         return Result.success()
     }
 }
