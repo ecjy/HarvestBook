@@ -22,6 +22,7 @@ import com.example.harvestbook.core.domain.search.BookSearchClient
 import com.example.harvestbook.core.domain.search.CompositeBookSearch
 import com.example.harvestbook.core.domain.usecase.SaveManualSession
 import com.example.harvestbook.core.domain.usecase.SetBookDefaultApp
+import com.example.harvestbook.core.domain.usecase.UpdateSessionNotes
 import com.example.harvestbook.prefs.ActiveSessionPrefs
 import com.example.harvestbook.search.GoogleBooksClient
 import com.example.harvestbook.search.OpenLibraryClient
@@ -49,6 +50,7 @@ class AppContainer(context: Context) {
             HarvestBookDatabase.MIGRATION_1_2,
             HarvestBookDatabase.MIGRATION_2_3,
             HarvestBookDatabase.MIGRATION_3_4,
+            HarvestBookDatabase.MIGRATION_4_5,
         )
         .build()
 
@@ -64,6 +66,7 @@ class AppContainer(context: Context) {
     val addBook = AddBook(bookRepository, clock)
     val saveManualSession = SaveManualSession(sessionRepository, appStateRepository, clock)
     val setBookDefaultApp = SetBookDefaultApp(bookRepository)
+    val updateSessionNotes = UpdateSessionNotes(sessionRepository)
     val activeSessionPrefs = ActiveSessionPrefs(appContext)
 
     val bookSearch: BookSearchClient = CompositeBookSearch(

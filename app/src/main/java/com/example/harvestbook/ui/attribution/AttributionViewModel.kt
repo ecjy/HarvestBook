@@ -20,6 +20,7 @@ data class AttributionState(
     val books: List<Book> = emptyList(),
     val defaultBookId: Long? = null,
     val selectedBookId: Long? = null,
+    val notes: String = "",
 )
 
 class AttributionViewModel(
@@ -52,6 +53,10 @@ class AttributionViewModel(
         _state.value = _state.value.copy(selectedBookId = bookId)
     }
 
+    fun updateNotes(text: String) {
+        _state.value = _state.value.copy(notes = text)
+    }
+
     fun addBookInline(title: String, author: String?, coverUrl: String?) {
         viewModelScope.launch {
             val id = addBookUseCase(title, author, coverUrl)
@@ -62,14 +67,14 @@ class AttributionViewModel(
 
     fun confirm(onDone: () -> Unit) {
         viewModelScope.launch {
-            attribute(sessionId, _state.value.selectedBookId)
+            attribute(sessionId, _state.value.selectedBookId, _state.value.notes)
             onDone()
         }
     }
 
     fun skip(onDone: () -> Unit) {
         viewModelScope.launch {
-            attribute(sessionId, null)
+            attribute(sessionId, null, _state.value.notes)
             onDone()
         }
     }

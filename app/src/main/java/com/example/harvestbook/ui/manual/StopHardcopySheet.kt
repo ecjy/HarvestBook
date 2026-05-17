@@ -18,9 +18,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +51,8 @@ fun StopHardcopySheet(
     var pendingFile by remember { mutableStateOf<File?>(null) }
     var photoUri by remember { mutableStateOf<Uri?>(null) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    var notes by remember { mutableStateOf("") }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         if (success) {
@@ -117,11 +121,28 @@ fun StopHardcopySheet(
             }
 
             Spacer(Modifier.height(16.dp))
+            Text(
+                "NOTES (OPTIONAL)",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { notes = it },
+                placeholder = { Text("Highlights, thoughts, page you stopped on…") },
+                minLines = 2,
+                maxLines = 5,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+            )
+
+            Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth()) {
                 TextButton(onClick = onDismiss) { Text("Keep reading") }
                 Spacer(Modifier.weight(1f))
                 Button(onClick = {
-                    viewModel.stopTimer(active, photoUri?.toString(), onDismiss)
+                    viewModel.stopTimer(active, photoUri?.toString(), notes.ifBlank { null }, onDismiss)
                 }) { Text("Save") }
             }
             Spacer(Modifier.height(16.dp))

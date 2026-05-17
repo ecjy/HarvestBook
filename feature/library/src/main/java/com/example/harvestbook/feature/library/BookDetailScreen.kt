@@ -145,6 +145,9 @@ fun BookDetailScreen(viewModel: BookDetailViewModel, onBack: () -> Unit) {
                 )
             }
 
+            var editingSessionId by remember { mutableStateOf<Long?>(null) }
+            var editingNotesText by remember { mutableStateOf("") }
+
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(sessions, key = { it.id }) { s ->
                     Card(
@@ -156,15 +159,32 @@ fun BookDetailScreen(viewModel: BookDetailViewModel, onBack: () -> Unit) {
                             val appLabel = if (isHardcopy) "Hardcopy"
                                 else AppPresets.ALL.firstOrNull { it.packageName == s.packageName }?.displayName
                                     ?: s.packageName
-                            Text(
-                                "$appLabel  ·  ${formatDuration(s.endEpochMs - s.startEpochMs)}",
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                formatTimeRange(s.startEpochMs, s.endEpochMs),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        "$appLabel  ·  ${formatDuration(s.endEpochMs - s.startEpochMs)}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        formatTimeRange(s.startEpochMs, s.endEpochMs),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                TextButton(onClick = {
+                                    editingSessionId = s.id
+                                    editingNotesText = s.notes ?: ""
+                                }) {
+                                    Text(if (s.notes.isNullOrBlank()) "+ Note" else "Edit")
+                                }
+                            }
+                            s.notes?.takeIf { it.isNotBlank() }?.let {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    "“$it”",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
                             s.photoUri?.let { uri ->
                                 Spacer(Modifier.height(8.dp))
                                 androidx.compose.foundation.Image(
@@ -172,6 +192,36 @@ fun BookDetailScreen(viewModel: BookDetailViewModel, onBack: () -> Unit) {
                                     contentDescription = "Bookmark photo",
                                     modifier = Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(8.dp)),
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (editingSessionId != null) {
+                androidx.compose.ui.window.Dialog(onDismissRequest = { editingSessionId = null }) {
+                    Card(Modifier.padding(8.dp)) {
+                        Column(Modifier.padding(20.dp)) {
+                            Text("Edit notes", style = MaterialTheme.typography.titleLarge)
+                            Spacer(Modifier.height(12.dp))
+                            androidx.compose.material3.OutlinedTextField(
+                                value = editingNotesText,
+                                onValueChange = { editingNotesText = it },
+                                placeholder = { Text("Highlights, thoughts, page you stopped on…") },
+                                minLines = 3,
+                                maxLines = 6,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(10.dp),
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                TextButton(onClick = { editingSessionId = null }) { Text("Cancel") }
+                                Spacer(Modifier.size(8.dp))
+                                Button(onClick = {
+                                    val id = editingSessionId!!
+                                    viewModel.saveNotes(id, editingNotesText.ifBlank { null })
+                                    editingSessionId = null
+                                }) { Text("Save") }
                             }
                         }
                     }

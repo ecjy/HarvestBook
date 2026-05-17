@@ -16,6 +16,7 @@ class SaveManualSession(
         startEpochMs: Long,
         endEpochMs: Long,
         photoUri: String?,
+        notes: String? = null,
     ): Long {
         require(endEpochMs > startEpochMs) { "endEpochMs must be after startEpochMs" }
         val id = sessions.insert(
@@ -28,6 +29,7 @@ class SaveManualSession(
                 confirmed = true,
                 source = SessionSource.MANUAL,
                 photoUri = photoUri,
+                notes = notes?.trim()?.ifBlank { null },
             )
         )
         appState.setLastBookId(ReadingSession.PACKAGE_HARDCOPY, bookId, clock.nowMs())

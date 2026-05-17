@@ -21,6 +21,7 @@ fun ReadingSessionEntity.toDomain() = ReadingSession(
         com.example.harvestbook.core.domain.model.SessionSource.MANUAL
     else com.example.harvestbook.core.domain.model.SessionSource.AUTO,
     photoUri = photoUri,
+    notes = notes,
 )
 
 fun ReadingSession.toEntity() = ReadingSessionEntity(
@@ -35,6 +36,7 @@ fun ReadingSession.toEntity() = ReadingSessionEntity(
         com.example.harvestbook.core.domain.model.SessionSource.AUTO -> ReadingSessionEntity.SOURCE_AUTO
     },
     photoUri = photoUri,
+    notes = notes,
 )
 
 fun TrackedAppEntity.toDomain() = TrackedApp(packageName, displayName, enabled)

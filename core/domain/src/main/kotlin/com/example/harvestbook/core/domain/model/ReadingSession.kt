@@ -11,6 +11,7 @@ data class ReadingSession(
     val confirmed: Boolean,
     val source: SessionSource = SessionSource.AUTO,
     val photoUri: String? = null,
+    val notes: String? = null,
 ) {
     val durationMs: Long get() = endEpochMs - startEpochMs
 

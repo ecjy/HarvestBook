@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -126,6 +127,19 @@ fun AttributionSheet(
 
                 AddBookTile(onClick = { showAdd = true })
             }
+
+            Spacer(Modifier.height(20.dp))
+            SectionLabel("NOTES (OPTIONAL)")
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(
+                value = state.notes,
+                onValueChange = { viewModel.updateNotes(it) },
+                placeholder = { Text("Highlights, thoughts, page you stopped on…") },
+                minLines = 2,
+                maxLines = 5,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+            )
 
             Spacer(Modifier.height(16.dp))
             Row(

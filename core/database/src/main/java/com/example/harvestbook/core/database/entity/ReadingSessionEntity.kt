@@ -26,6 +26,7 @@ data class ReadingSessionEntity(
     val confirmed: Boolean = false,
     val source: String = SOURCE_AUTO,
     val photoUri: String? = null,
+    val notes: String? = null,
 ) {
     companion object {
         const val SOURCE_AUTO = "auto"

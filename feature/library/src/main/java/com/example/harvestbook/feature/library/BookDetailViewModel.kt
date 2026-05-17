@@ -7,6 +7,7 @@ import com.example.harvestbook.core.domain.model.ReadingSession
 import com.example.harvestbook.core.domain.repository.BookRepository
 import com.example.harvestbook.core.domain.repository.ReadingSessionRepository
 import com.example.harvestbook.core.domain.usecase.SetBookDefaultApp
+import com.example.harvestbook.core.domain.usecase.UpdateSessionNotes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +17,7 @@ class BookDetailViewModel(
     private val books: BookRepository,
     sessions: ReadingSessionRepository,
     private val setDefaultApp: SetBookDefaultApp,
+    private val updateNotes: UpdateSessionNotes,
     val bookId: Long,
 ) : ViewModel() {
     private val _book = MutableStateFlow<Book?>(null)
@@ -32,5 +34,9 @@ class BookDetailViewModel(
             setDefaultApp(bookId, packageName)
             _book.value = books.getById(bookId)
         }
+    }
+
+    fun saveNotes(sessionId: Long, notes: String?) {
+        viewModelScope.launch { updateNotes(sessionId, notes) }
     }
 }

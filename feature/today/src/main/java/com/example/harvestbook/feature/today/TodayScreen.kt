@@ -154,6 +154,7 @@ private fun TodayContent(
                     startMs = ses.startEpochMs,
                     endMs = ses.endEpochMs,
                     photoUri = ses.photoUri,
+                    notes = ses.notes,
                 )
             }
         }
@@ -287,6 +288,7 @@ private fun SessionRow(
     startMs: Long,
     endMs: Long,
     photoUri: String?,
+    notes: String?,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -322,6 +324,16 @@ private fun SessionRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                notes?.takeIf { it.isNotBlank() }?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "“$it”",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         photoUri?.let { uri ->

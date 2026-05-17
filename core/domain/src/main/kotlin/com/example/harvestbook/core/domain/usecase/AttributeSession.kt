@@ -9,9 +9,15 @@ class AttributeSession(
     private val appState: AppStateRepository,
     private val clock: Clock,
 ) {
-    suspend operator fun invoke(sessionId: Long, bookId: Long?) {
+    suspend operator fun invoke(sessionId: Long, bookId: Long?, notes: String? = null) {
         val s = sessions.getById(sessionId) ?: return
-        sessions.update(s.copy(bookId = bookId, confirmed = true))
+        sessions.update(
+            s.copy(
+                bookId = bookId,
+                confirmed = true,
+                notes = notes?.trim()?.ifBlank { null } ?: s.notes,
+            )
+        )
         if (bookId != null) {
             appState.setLastBookId(s.packageName, bookId, clock.nowMs())
         }

@@ -75,7 +75,7 @@ class ManualSessionViewModel(
         viewModelScope.launch { activePrefs.clear() }
     }
 
-    fun stopTimer(active: ActiveSession, photoUri: String?, onDone: () -> Unit) {
+    fun stopTimer(active: ActiveSession, photoUri: String?, notes: String?, onDone: () -> Unit) {
         viewModelScope.launch {
             val end = clock.nowMs()
             saveManualSession(
@@ -83,6 +83,7 @@ class ManualSessionViewModel(
                 startEpochMs = active.startEpochMs,
                 endEpochMs = end,
                 photoUri = photoUri,
+                notes = notes,
             )
             activePrefs.clear()
             onDone()
