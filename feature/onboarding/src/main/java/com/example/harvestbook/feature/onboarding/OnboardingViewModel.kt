@@ -23,20 +23,23 @@ class OnboardingViewModel(
     private val installedPackages: Set<String>,
 ) : ViewModel() {
     private val _rows = MutableStateFlow(
-        AppPresets.ALL.distinctBy { it.packageName }.map { preset ->
-            AppRow(
-                preset = preset,
-                installed = preset.packageName in installedPackages,
-                selected = preset.packageName in installedPackages,
-            )
-        }
+        AppPresets.ALL
+            .distinctBy { it.packageName }
+            .filter { it.packageName in installedPackages }
+            .map { preset ->
+                AppRow(
+                    preset = preset,
+                    installed = true,
+                    selected = true,
+                )
+            }
     )
     val rows: StateFlow<List<AppRow>> = _rows.asStateFlow()
 
     fun toggle(packageName: String) {
         _rows.update { list ->
             list.map { row ->
-                if (row.preset.packageName == packageName && row.installed) {
+                if (row.preset.packageName == packageName) {
                     row.copy(selected = !row.selected)
                 } else row
             }

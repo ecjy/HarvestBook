@@ -41,7 +41,7 @@ fun LibraryScreen(
     var showAdd by remember { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Library") }) },
+        topBar = { TopAppBar(title = { Text("Bookshelves") }) },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAdd = true }) { Text("+") }
         },

@@ -12,7 +12,7 @@ private data class Tab(val route: String, val label: String, val emoji: String)
 
 private val tabs = listOf(
     Tab(Routes.TODAY, "Today", "📖"),
-    Tab(Routes.LIBRARY, "Library", "📚"),
+    Tab(Routes.LIBRARY, "Bookshelves", "📚"),
     Tab(Routes.SETTINGS, "Settings", "⚙"),
 )
 

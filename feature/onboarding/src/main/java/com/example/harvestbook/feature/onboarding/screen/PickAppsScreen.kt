@@ -62,9 +62,16 @@ fun PickAppsScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(16.dp))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(rows, key = { it.preset.packageName }) { row ->
-                    AppToggleRow(row = row, onToggle = { viewModel.toggle(row.preset.packageName) })
+            if (rows.isEmpty()) {
+                Text(
+                    "We didn't find any supported reader apps installed. Install Kindle, Libby, Kobo, Google Play Books, or Moon+ Reader, then come back.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(rows, key = { it.preset.packageName }) { row ->
+                        AppToggleRow(row = row, onToggle = { viewModel.toggle(row.preset.packageName) })
+                    }
                 }
             }
         }
@@ -87,16 +94,10 @@ private fun AppToggleRow(row: AppRow, onToggle: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(row.preset.displayName, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (row.installed) "installed" else "not installed",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             Switch(
-                checked = row.selected && row.installed,
+                checked = row.selected,
                 onCheckedChange = { onToggle() },
-                enabled = row.installed,
             )
         }
     }

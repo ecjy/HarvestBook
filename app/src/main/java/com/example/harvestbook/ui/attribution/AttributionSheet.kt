@@ -58,7 +58,7 @@ fun AttributionSheet(
             }
             Spacer(Modifier.height(16.dp))
             if (state.books.isEmpty()) {
-                Text("Your library is empty. Add your first book:",
+                Text("Your bookshelf is empty. Add your first book:",
                     style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = { showAdd = true }) { Text("+ Add book") }

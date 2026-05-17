@@ -84,6 +84,7 @@ fun AppNavHost() {
                             trackedApps = container.trackedAppRepository,
                             reconciler = container.reconciler,
                             batteryHelper = container.batteryHelper,
+                            installedAppLookup = container.installedAppLookup,
                             isUsageGranted = { container.permissionChecker.isGranted() },
                         )
                     }
