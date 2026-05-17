@@ -46,7 +46,7 @@ fun TodayScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("HarvestBook") },
+                title = { Text("Booklog") },
                 actions = {
                     IconButton(onClick = onClickSettings) { Text("⚙") }
                 },

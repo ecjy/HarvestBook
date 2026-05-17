@@ -98,7 +98,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     if (batteryOptimized) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Android restricts HarvestBook in the background, so reading sessions may only sync when you open the app. Tap below → Battery → Unrestricted.",
+                            "Android restricts Booklog in the background, so reading sessions may only sync when you open the app. Tap below → Battery → Unrestricted.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Spacer(Modifier.height(8.dp))
@@ -122,7 +122,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             Spacer(Modifier.height(24.dp))
             Text("ABOUT", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))
-            Text("HarvestBook v1.0", style = MaterialTheme.typography.bodyMedium)
+            Text("Booklog v1.0", style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

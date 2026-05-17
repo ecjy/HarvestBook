@@ -30,7 +30,7 @@ fun WelcomeScreen(onContinue: () -> Unit) {
             Spacer(Modifier.weight(1f))
             Text("📚", fontSize = 72.sp)
             Spacer(Modifier.height(24.dp))
-            Text("HarvestBook", style = MaterialTheme.typography.displayMedium)
+            Text("Booklog", style = MaterialTheme.typography.displayMedium)
             Spacer(Modifier.height(16.dp))
             Text(
                 "Track time across your ebook apps.\nAll data stays on your phone.",

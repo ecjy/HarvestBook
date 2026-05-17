@@ -61,9 +61,9 @@ fun UsageAccessScreen(
             Text("Allow Usage Access", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
             Text(
-                "Android needs your permission to tell HarvestBook which apps you're using. " +
+                "Android needs your permission to tell Booklog which apps you're using. " +
                     "Without it, we can't track reading time.\n\n" +
-                    "Tap below → find HarvestBook → toggle on → back arrow.",
+                    "Tap below → find Booklog → toggle on → back arrow.",
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
