@@ -57,7 +57,19 @@ fun AppNavHost() {
                 }
             },
         )
-        composable(Routes.TODAY) { Text("TODAY — todo") }
+        composable(Routes.TODAY) {
+            val vm = remember {
+                com.example.harvestbook.feature.today.TodayViewModel(
+                    getTodaySummary = container.getTodaySummary,
+                    isUsagePermissionGranted = { container.permissionChecker.isGranted() },
+                )
+            }
+            com.example.harvestbook.feature.today.TodayScreen(
+                viewModel = vm,
+                onClickUnattributed = { id -> navController.navigate(Routes.attribution(id)) },
+                onClickSettings = { navController.navigate(Routes.SETTINGS) },
+            )
+        }
         composable(Routes.LIBRARY) { Text("LIBRARY — todo") }
         composable(Routes.SETTINGS) { Text("SETTINGS — todo") }
         composable(Routes.BOOK_DETAIL) { Text("BOOK DETAIL — todo") }
