@@ -74,6 +74,7 @@ fun AppNavHost() {
                     }
                     com.example.harvestbook.feature.library.LibraryScreen(
                         viewModel = vm,
+                        searchClient = container.bookSearch,
                         onClickBook = { id -> navController.navigate(Routes.bookDetail(id)) },
                     )
                 }
@@ -124,6 +125,7 @@ fun AppNavHost() {
                     }
                     com.example.harvestbook.ui.attribution.AttributionSheet(
                         viewModel = vm,
+                        searchClient = container.bookSearch,
                         onDone = { navController.popBackStack() },
                     )
                 }

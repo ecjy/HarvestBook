@@ -8,13 +8,14 @@ class AddBook(
     private val books: BookRepository,
     private val clock: Clock,
 ) {
-    suspend operator fun invoke(title: String, author: String?): Long {
+    suspend operator fun invoke(title: String, author: String?, coverUrl: String? = null): Long {
         return books.upsert(
             Book(
                 id = 0,
                 title = title.trim(),
                 author = author?.trim()?.ifBlank { null },
                 createdAt = clock.nowMs(),
+                coverUrl = coverUrl?.trim()?.ifBlank { null },
             )
         )
     }

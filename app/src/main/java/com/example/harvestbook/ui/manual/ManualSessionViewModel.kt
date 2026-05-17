@@ -55,9 +55,9 @@ class ManualSessionViewModel(
         _startState.value = _startState.value.copy(selectedBookId = bookId)
     }
 
-    fun addBookInline(title: String, author: String?) {
+    fun addBookInline(title: String, author: String?, coverUrl: String?) {
         viewModelScope.launch {
-            val id = addBookUseCase(title, author)
+            val id = addBookUseCase(title, author, coverUrl)
             val newList = books.observeAll().first()
             _startState.value = _startState.value.copy(books = newList, selectedBookId = id)
         }

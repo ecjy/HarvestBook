@@ -8,5 +8,6 @@ data class BookEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val title: String,
     val author: String? = null,
-    val createdAt: Long
+    val createdAt: Long,
+    val coverUrl: String? = null,
 )

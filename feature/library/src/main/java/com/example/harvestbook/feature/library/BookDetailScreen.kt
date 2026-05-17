@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -42,6 +43,15 @@ fun BookDetailScreen(viewModel: BookDetailViewModel, onBack: () -> Unit) {
         Column(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
         ) {
+            book?.coverUrl?.let { url ->
+                Spacer(Modifier.height(8.dp))
+                androidx.compose.foundation.Image(
+                    painter = coil.compose.rememberAsyncImagePainter(url),
+                    contentDescription = null,
+                    modifier = Modifier.size(width = 120.dp, height = 180.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
             book?.author?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             Spacer(Modifier.height(16.dp))
             val total = sessions.sumOf { it.endEpochMs - it.startEpochMs }

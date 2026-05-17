@@ -36,6 +36,7 @@ import com.example.harvestbook.feature.library.AddBookDialog
 @Composable
 fun StartHardcopySheet(
     viewModel: ManualSessionViewModel,
+    searchClient: com.example.harvestbook.core.domain.search.BookSearchClient,
     onDismiss: () -> Unit,
     onStarted: () -> Unit,
 ) {
@@ -110,8 +111,9 @@ fun StartHardcopySheet(
     }
     if (showAdd) {
         AddBookDialog(
-            onAdd = { title, author ->
-                viewModel.addBookInline(title, author)
+            searchClient = searchClient,
+            onAdd = { title, author, cover ->
+                viewModel.addBookInline(title, author, cover)
                 showAdd = false
             },
             onCancel = { showAdd = false },

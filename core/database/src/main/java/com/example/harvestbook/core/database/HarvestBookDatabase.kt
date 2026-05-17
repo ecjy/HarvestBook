@@ -20,7 +20,7 @@ import com.example.harvestbook.core.database.entity.TrackedAppEntity
         TrackedAppEntity::class,
         AppStateEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class HarvestBookDatabase : RoomDatabase() {
@@ -34,6 +34,12 @@ abstract class HarvestBookDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE reading_sessions ADD COLUMN source TEXT NOT NULL DEFAULT 'auto'")
                 db.execSQL("ALTER TABLE reading_sessions ADD COLUMN photoUri TEXT")
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE books ADD COLUMN coverUrl TEXT")
             }
         }
     }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -32,6 +34,7 @@ import com.example.harvestbook.core.domain.usecase.LibraryEntry
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
+    searchClient: com.example.harvestbook.core.domain.search.BookSearchClient,
     onClickBook: (bookId: Long) -> Unit,
 ) {
     val entries by viewModel.entries.collectAsState(initial = emptyList())
@@ -72,8 +75,9 @@ fun LibraryScreen(
 
     if (showAdd) {
         AddBookDialog(
-            onAdd = { title, author ->
-                viewModel.addBook(title, author) {
+            searchClient = searchClient,
+            onAdd = { title, author, cover ->
+                viewModel.addBook(title, author, cover) {
                     showAdd = false
                 }
             },
@@ -86,14 +90,27 @@ fun LibraryScreen(
 @Composable
 private fun BookCard(entry: LibraryEntry, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(entry.book.title, style = MaterialTheme.typography.titleMedium)
-            entry.book.author?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "${formatDuration(entry.totalMs)} · ${entry.sessionsCount} sessions",
-                style = MaterialTheme.typography.labelMedium,
-            )
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            entry.book.coverUrl?.let { url ->
+                androidx.compose.foundation.Image(
+                    painter = coil.compose.rememberAsyncImagePainter(url),
+                    contentDescription = null,
+                    modifier = Modifier.size(width = 48.dp, height = 70.dp),
+                )
+                androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(entry.book.title, style = MaterialTheme.typography.titleMedium)
+                entry.book.author?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${formatDuration(entry.totalMs)} · ${entry.sessionsCount} sessions",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
     }
 }

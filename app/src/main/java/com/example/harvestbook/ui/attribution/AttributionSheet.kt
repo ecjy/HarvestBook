@@ -37,6 +37,7 @@ import com.example.harvestbook.feature.library.AddBookDialog
 @Composable
 fun AttributionSheet(
     viewModel: AttributionViewModel,
+    searchClient: com.example.harvestbook.core.domain.search.BookSearchClient,
     onDone: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
@@ -115,8 +116,9 @@ fun AttributionSheet(
     }
     if (showAdd) {
         AddBookDialog(
-            onAdd = { title, author ->
-                viewModel.addBookInline(title, author)
+            searchClient = searchClient,
+            onAdd = { title, author, cover ->
+                viewModel.addBookInline(title, author, cover)
                 showAdd = false
             },
             onCancel = { showAdd = false },

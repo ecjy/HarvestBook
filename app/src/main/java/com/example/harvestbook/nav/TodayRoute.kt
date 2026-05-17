@@ -81,6 +81,7 @@ fun TodayRoute(container: AppContainer, navController: NavHostController) {
     if (showStart) {
         StartHardcopySheet(
             viewModel = manualVm,
+            searchClient = container.bookSearch,
             onDismiss = { showStart = false },
             onStarted = { showStart = false },
         )

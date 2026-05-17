@@ -14,9 +14,9 @@ class LibraryViewModel(
 ) : ViewModel() {
     val entries: Flow<List<LibraryEntry>> = getLibrary()
 
-    fun addBook(title: String, author: String?, onDone: (Long) -> Unit) {
+    fun addBook(title: String, author: String?, coverUrl: String?, onDone: (Long) -> Unit) {
         viewModelScope.launch {
-            val id = addBookUseCase(title, author)
+            val id = addBookUseCase(title, author, coverUrl)
             onDone(id)
         }
     }

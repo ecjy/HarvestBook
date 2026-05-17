@@ -18,8 +18,12 @@ import com.example.harvestbook.core.domain.usecase.AttributeSession
 import com.example.harvestbook.core.domain.usecase.GetLibrary
 import com.example.harvestbook.core.domain.usecase.GetTodaySummary
 import com.example.harvestbook.core.domain.usecase.ReconcileSessions
+import com.example.harvestbook.core.domain.search.BookSearchClient
+import com.example.harvestbook.core.domain.search.CompositeBookSearch
 import com.example.harvestbook.core.domain.usecase.SaveManualSession
 import com.example.harvestbook.prefs.ActiveSessionPrefs
+import com.example.harvestbook.search.GoogleBooksClient
+import com.example.harvestbook.search.OpenLibraryClient
 import com.example.harvestbook.core.tracking.notification.AttributionNotifier
 import com.example.harvestbook.core.tracking.permission.UsagePermissionChecker
 import com.example.harvestbook.core.tracking.usage.UsageStatsReader
@@ -38,7 +42,7 @@ class AppContainer(context: Context) {
         HarvestBookDatabase::class.java,
         "harvestbook.db",
     )
-        .addMigrations(HarvestBookDatabase.MIGRATION_1_2)
+        .addMigrations(HarvestBookDatabase.MIGRATION_1_2, HarvestBookDatabase.MIGRATION_2_3)
         .build()
 
     val bookRepository: BookRepository = RoomBookRepository(database.bookDao())
@@ -53,6 +57,11 @@ class AppContainer(context: Context) {
     val addBook = AddBook(bookRepository, clock)
     val saveManualSession = SaveManualSession(sessionRepository, appStateRepository, clock)
     val activeSessionPrefs = ActiveSessionPrefs(appContext)
+
+    val bookSearch: BookSearchClient = CompositeBookSearch(
+        primary = GoogleBooksClient(),
+        fallback = OpenLibraryClient(),
+    )
 
     val usageReader = UsageStatsReader(appContext)
     val permissionChecker = UsagePermissionChecker(appContext)
