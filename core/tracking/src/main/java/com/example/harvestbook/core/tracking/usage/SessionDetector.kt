@@ -8,7 +8,7 @@ data class UsageEvent(val packageName: String, val kind: EventKind, val timestam
 
 class SessionDetector(
     private val trackedPackages: Set<String>,
-    private val minDurationMs: Long = 30_000,
+    private val minDurationMs: Long = 0,
 ) {
     fun detect(events: List<UsageEvent>): List<DetectedSession> {
         val openStart = HashMap<String, Long>()

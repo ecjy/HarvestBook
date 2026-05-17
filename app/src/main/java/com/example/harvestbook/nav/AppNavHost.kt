@@ -91,6 +91,7 @@ fun AppNavHost() {
                     val vm = remember {
                         com.example.harvestbook.ui.settings.SettingsViewModel(
                             trackedApps = container.trackedAppRepository,
+                            scheduler = container.scheduler,
                             isUsageGranted = { container.permissionChecker.isGranted() },
                         )
                     }

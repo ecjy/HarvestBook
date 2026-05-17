@@ -81,6 +81,13 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 }
             }
             Spacer(Modifier.height(24.dp))
+            Text("DEBUG", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(8.dp))
+            androidx.compose.material3.Button(
+                onClick = { viewModel.syncNow() },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Sync reading sessions now") }
+            Spacer(Modifier.height(24.dp))
             Text("ABOUT", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))
             Text("HarvestBook v1.0", style = MaterialTheme.typography.bodyMedium)
