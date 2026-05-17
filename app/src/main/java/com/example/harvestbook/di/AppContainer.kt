@@ -1,0 +1,57 @@
+package com.example.harvestbook.di
+
+import android.content.Context
+import androidx.room.Room
+import com.example.harvestbook.core.database.HarvestBookDatabase
+import com.example.harvestbook.core.database.repository.RoomAppStateRepository
+import com.example.harvestbook.core.database.repository.RoomBookRepository
+import com.example.harvestbook.core.database.repository.RoomReadingSessionRepository
+import com.example.harvestbook.core.database.repository.RoomTrackedAppRepository
+import com.example.harvestbook.core.domain.repository.AppStateRepository
+import com.example.harvestbook.core.domain.repository.BookRepository
+import com.example.harvestbook.core.domain.repository.ReadingSessionRepository
+import com.example.harvestbook.core.domain.repository.TrackedAppRepository
+import com.example.harvestbook.core.domain.time.Clock
+import com.example.harvestbook.core.domain.time.SystemClock
+import com.example.harvestbook.core.domain.usecase.AttributeSession
+import com.example.harvestbook.core.domain.usecase.ReconcileSessions
+import com.example.harvestbook.core.tracking.permission.UsagePermissionChecker
+import com.example.harvestbook.core.tracking.usage.UsageStatsReader
+import com.example.harvestbook.core.tracking.worker.ReconciliationScheduler
+import com.example.harvestbook.core.tracking.worker.ReconciliationWorkerFactory
+import com.example.harvestbook.prefs.OnboardingPrefs
+import com.example.harvestbook.util.InstalledAppLookup
+
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
+    val clock: Clock = SystemClock()
+
+    val database: HarvestBookDatabase = Room.databaseBuilder(
+        appContext,
+        HarvestBookDatabase::class.java,
+        "harvestbook.db",
+    ).build()
+
+    val bookRepository: BookRepository = RoomBookRepository(database.bookDao())
+    val sessionRepository: ReadingSessionRepository = RoomReadingSessionRepository(database.readingSessionDao())
+    val trackedAppRepository: TrackedAppRepository = RoomTrackedAppRepository(database.trackedAppDao())
+    val appStateRepository: AppStateRepository = RoomAppStateRepository(database.appStateDao())
+
+    val reconcileSessions = ReconcileSessions(sessionRepository)
+    val attributeSession = AttributeSession(sessionRepository, appStateRepository, clock)
+
+    val usageReader = UsageStatsReader(appContext)
+    val permissionChecker = UsagePermissionChecker(appContext)
+
+    val workerFactory = ReconciliationWorkerFactory(
+        reader = usageReader,
+        trackedApps = trackedAppRepository,
+        reconcile = reconcileSessions,
+        clock = clock,
+    )
+
+    val scheduler = ReconciliationScheduler(appContext)
+    val onboardingPrefs = OnboardingPrefs(appContext)
+    val installedAppLookup = InstalledAppLookup(appContext)
+}
