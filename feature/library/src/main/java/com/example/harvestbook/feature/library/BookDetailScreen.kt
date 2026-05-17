@@ -54,14 +54,25 @@ fun BookDetailScreen(viewModel: BookDetailViewModel, onBack: () -> Unit) {
                 items(sessions, key = { it.id }) { s ->
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
+                            val isHardcopy = s.source == com.example.harvestbook.core.domain.model.SessionSource.MANUAL
                             Text(
-                                formatDuration(s.endEpochMs - s.startEpochMs),
+                                "${if (isHardcopy) "📖 " else ""}${formatDuration(s.endEpochMs - s.startEpochMs)}",
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
                                 formatTimeRange(s.startEpochMs, s.endEpochMs),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                            s.photoUri?.let { uri ->
+                                androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+                                androidx.compose.foundation.Image(
+                                    painter = coil.compose.rememberAsyncImagePainter(uri),
+                                    contentDescription = "Bookmark photo",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(180.dp),
+                                )
+                            }
                         }
                     }
                 }

@@ -37,6 +37,8 @@ fun TodayScreen(
     viewModel: TodayViewModel,
     onClickUnattributed: (sessionId: Long) -> Unit,
     onClickSettings: () -> Unit,
+    headerSlot: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
 ) {
     val summary by viewModel.summary.collectAsState(initial = null)
     val permissionGranted = viewModel.isUsagePermissionGranted()
@@ -50,8 +52,10 @@ fun TodayScreen(
                 },
             )
         },
+        floatingActionButton = floatingActionButton,
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+            headerSlot()
             if (!permissionGranted) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
@@ -128,14 +132,24 @@ private fun TodayContent(
                         Column(Modifier.padding(16.dp)) {
                             Text(book?.title ?: "(no book)", style = MaterialTheme.typography.titleMedium)
                             book?.author?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                            val sourceLabel = if (ses.source == com.example.harvestbook.core.domain.model.SessionSource.MANUAL)
+                                "📖 Hardcopy" else pkgDisplayName(ses.packageName)
                             Text(
-                                "${pkgDisplayName(ses.packageName)} · ${formatDuration(ses.durationMs)}",
+                                "$sourceLabel · ${formatDuration(ses.durationMs)}",
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             Text(
                                 formatTimeRange(ses.startEpochMs, ses.endEpochMs),
                                 style = MaterialTheme.typography.labelMedium,
                             )
+                            ses.photoUri?.let { uri ->
+                                Spacer(Modifier.height(8.dp))
+                                androidx.compose.foundation.Image(
+                                    painter = coil.compose.rememberAsyncImagePainter(uri),
+                                    contentDescription = "Bookmark photo",
+                                    modifier = Modifier.fillMaxWidth().height(160.dp),
+                                )
+                            }
                         }
                     }
                 }

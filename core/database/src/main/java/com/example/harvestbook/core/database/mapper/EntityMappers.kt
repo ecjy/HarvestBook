@@ -11,13 +11,30 @@ fun BookEntity.toDomain() = Book(id, title, author, createdAt)
 fun Book.toEntity() = BookEntity(id, title, author, createdAt)
 
 fun ReadingSessionEntity.toDomain() = ReadingSession(
-    id = id, bookId = bookId, packageName = packageName,
-    startEpochMs = startEpochMs, endEpochMs = endEpochMs, confirmed = confirmed,
+    id = id,
+    bookId = bookId,
+    packageName = packageName,
+    startEpochMs = startEpochMs,
+    endEpochMs = endEpochMs,
+    confirmed = confirmed,
+    source = if (source == ReadingSessionEntity.SOURCE_MANUAL)
+        com.example.harvestbook.core.domain.model.SessionSource.MANUAL
+    else com.example.harvestbook.core.domain.model.SessionSource.AUTO,
+    photoUri = photoUri,
 )
 
 fun ReadingSession.toEntity() = ReadingSessionEntity(
-    id = id, bookId = bookId, packageName = packageName,
-    startEpochMs = startEpochMs, endEpochMs = endEpochMs, confirmed = confirmed,
+    id = id,
+    bookId = bookId,
+    packageName = packageName,
+    startEpochMs = startEpochMs,
+    endEpochMs = endEpochMs,
+    confirmed = confirmed,
+    source = when (source) {
+        com.example.harvestbook.core.domain.model.SessionSource.MANUAL -> ReadingSessionEntity.SOURCE_MANUAL
+        com.example.harvestbook.core.domain.model.SessionSource.AUTO -> ReadingSessionEntity.SOURCE_AUTO
+    },
+    photoUri = photoUri,
 )
 
 fun TrackedAppEntity.toDomain() = TrackedApp(packageName, displayName, enabled)

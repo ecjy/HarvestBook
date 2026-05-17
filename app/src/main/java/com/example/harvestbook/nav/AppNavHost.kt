@@ -63,17 +63,7 @@ fun AppNavHost() {
                     },
                 )
                 composable(Routes.TODAY) {
-                    val vm = remember {
-                        com.example.harvestbook.feature.today.TodayViewModel(
-                            getTodaySummary = container.getTodaySummary,
-                            isUsagePermissionGranted = { container.permissionChecker.isGranted() },
-                        )
-                    }
-                    com.example.harvestbook.feature.today.TodayScreen(
-                        viewModel = vm,
-                        onClickUnattributed = { id -> navController.navigate(Routes.attribution(id)) },
-                        onClickSettings = { navController.navigate(Routes.SETTINGS) },
-                    )
+                    TodayRoute(container, navController)
                 }
                 composable(Routes.LIBRARY) {
                     val vm = remember {

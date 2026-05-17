@@ -2,6 +2,8 @@ package com.example.harvestbook.core.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.harvestbook.core.database.dao.AppStateDao
 import com.example.harvestbook.core.database.dao.BookDao
 import com.example.harvestbook.core.database.dao.ReadingSessionDao
@@ -18,7 +20,7 @@ import com.example.harvestbook.core.database.entity.TrackedAppEntity
         TrackedAppEntity::class,
         AppStateEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class HarvestBookDatabase : RoomDatabase() {
@@ -26,4 +28,13 @@ abstract class HarvestBookDatabase : RoomDatabase() {
     abstract fun readingSessionDao(): ReadingSessionDao
     abstract fun trackedAppDao(): TrackedAppDao
     abstract fun appStateDao(): AppStateDao
+
+    companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE reading_sessions ADD COLUMN source TEXT NOT NULL DEFAULT 'auto'")
+                db.execSQL("ALTER TABLE reading_sessions ADD COLUMN photoUri TEXT")
+            }
+        }
+    }
 }
