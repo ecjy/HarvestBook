@@ -66,9 +66,9 @@ fun AddBookDialog(
             searched = false
             return@LaunchedEffect
         }
+        loading = true
         debounceJob = scope.launch {
-            delay(350)
-            loading = true
+            delay(180)
             try {
                 results = searchClient.search(query)
             } finally {
@@ -91,16 +91,19 @@ fun AddBookDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(12.dp))
+                if (loading) {
+                    androidx.compose.material3.LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
                 Box(modifier = Modifier.heightIn(min = 80.dp, max = 360.dp).fillMaxWidth()) {
                     when {
-                        loading -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                            CircularProgressIndicator()
-                        }
-                        results.isEmpty() && searched -> Text(
+                        results.isEmpty() && searched && !loading -> Text(
                             "No results. Try a different query.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        results.isEmpty() -> Text(
+                        results.isEmpty() && !searched -> Text(
                             "Type at least 2 letters.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
