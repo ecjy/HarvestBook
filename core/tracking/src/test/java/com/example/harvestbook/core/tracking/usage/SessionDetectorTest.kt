@@ -55,4 +55,49 @@ class SessionDetectorTest {
             out,
         )
     }
+
+    @Test fun mergesShortGapSameApp() {
+        val merger = SessionDetector(trackedPackages = tracked, minDurationMs = 0, mergeGapMs = 60_000)
+        val out = merger.detect(listOf(
+            fg("com.amazon.kindle", 1_000),
+            bg("com.amazon.kindle", 10_000),
+            fg("com.amazon.kindle", 30_000), // 20s gap < 60s
+            bg("com.amazon.kindle", 40_000),
+        ))
+        assertEquals(listOf(DetectedSession("com.amazon.kindle", 1_000, 40_000)), out)
+    }
+
+    @Test fun doesNotMergeLongGap() {
+        val merger = SessionDetector(trackedPackages = tracked, minDurationMs = 0, mergeGapMs = 10_000)
+        val out = merger.detect(listOf(
+            fg("com.amazon.kindle", 1_000),
+            bg("com.amazon.kindle", 5_000),
+            fg("com.amazon.kindle", 100_000), // 95s gap > 10s
+            bg("com.amazon.kindle", 110_000),
+        ))
+        assertEquals(
+            listOf(
+                DetectedSession("com.amazon.kindle", 1_000, 5_000),
+                DetectedSession("com.amazon.kindle", 100_000, 110_000),
+            ),
+            out,
+        )
+    }
+
+    @Test fun doesNotMergeAcrossDifferentApps() {
+        val merger = SessionDetector(trackedPackages = tracked, minDurationMs = 0, mergeGapMs = 60_000)
+        val out = merger.detect(listOf(
+            fg("com.amazon.kindle", 1_000),
+            bg("com.amazon.kindle", 10_000),
+            fg("com.overdrive.mobile.android.libby", 15_000),
+            bg("com.overdrive.mobile.android.libby", 25_000),
+        ))
+        assertEquals(
+            listOf(
+                DetectedSession("com.amazon.kindle", 1_000, 10_000),
+                DetectedSession("com.overdrive.mobile.android.libby", 15_000, 25_000),
+            ),
+            out,
+        )
+    }
 }

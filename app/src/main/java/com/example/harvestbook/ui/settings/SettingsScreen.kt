@@ -4,6 +4,8 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,14 +40,17 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
     val context = LocalContext.current
 
     Scaffold(topBar = { TopAppBar(title = { Text("Settings") }) }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
             Text("TRACKED APPS", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.heightIn(max = 320.dp),
-            ) {
-                items(apps, key = { it.packageName }) { app ->
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                apps.forEach { app ->
                     Card(Modifier.fillMaxWidth()) {
                         Row(
                             Modifier.padding(16.dp),
@@ -83,10 +88,15 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             Spacer(Modifier.height(24.dp))
             Text("DEBUG", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))
+            val syncStatus by viewModel.syncStatus.collectAsState()
             androidx.compose.material3.Button(
                 onClick = { viewModel.syncNow() },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Sync reading sessions now") }
+            syncStatus?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium)
+            }
             Spacer(Modifier.height(24.dp))
             Text("ABOUT", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))

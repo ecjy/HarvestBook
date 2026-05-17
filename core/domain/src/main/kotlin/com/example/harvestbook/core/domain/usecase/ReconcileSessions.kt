@@ -21,14 +21,20 @@ class ReconcileSessions(
         val existing = sessions
             .observeForRange(windowStart - 1, windowEnd + 1)
             .first()
-        val existingKey: Set<Triple<String, Long, Long>> = existing
-            .map { Triple(it.packageName, it.startEpochMs, it.endEpochMs) }
-            .toSet()
+        val byStart: Map<Pair<String, Long>, ReadingSession> = existing
+            .associateBy { it.packageName to it.startEpochMs }
 
         var inserted = 0
         for (d in detected) {
-            val key = Triple(d.packageName, d.startEpochMs, d.endEpochMs)
-            if (key in existingKey) continue
+            val key = d.packageName to d.startEpochMs
+            val match = byStart[key]
+            if (match != null) {
+                // Same session re-detected; update end if extended and not yet confirmed.
+                if (!match.confirmed && d.endEpochMs > match.endEpochMs) {
+                    sessions.update(match.copy(endEpochMs = d.endEpochMs))
+                }
+                continue
+            }
             sessions.insert(
                 ReadingSession(
                     id = 0L,
