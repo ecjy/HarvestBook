@@ -13,7 +13,9 @@ import com.example.harvestbook.core.domain.repository.ReadingSessionRepository
 import com.example.harvestbook.core.domain.repository.TrackedAppRepository
 import com.example.harvestbook.core.domain.time.Clock
 import com.example.harvestbook.core.domain.time.SystemClock
+import com.example.harvestbook.core.domain.usecase.AddBook
 import com.example.harvestbook.core.domain.usecase.AttributeSession
+import com.example.harvestbook.core.domain.usecase.GetLibrary
 import com.example.harvestbook.core.domain.usecase.GetTodaySummary
 import com.example.harvestbook.core.domain.usecase.ReconcileSessions
 import com.example.harvestbook.core.tracking.permission.UsagePermissionChecker
@@ -42,6 +44,8 @@ class AppContainer(context: Context) {
     val reconcileSessions = ReconcileSessions(sessionRepository)
     val attributeSession = AttributeSession(sessionRepository, appStateRepository, clock)
     val getTodaySummary = GetTodaySummary(sessionRepository, bookRepository, clock)
+    val getLibrary = GetLibrary(bookRepository, sessionRepository)
+    val addBook = AddBook(bookRepository, clock)
 
     val usageReader = UsageStatsReader(appContext)
     val permissionChecker = UsagePermissionChecker(appContext)

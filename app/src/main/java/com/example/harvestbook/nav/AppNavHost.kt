@@ -70,9 +70,33 @@ fun AppNavHost() {
                 onClickSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }
-        composable(Routes.LIBRARY) { Text("LIBRARY — todo") }
+        composable(Routes.LIBRARY) {
+            val vm = remember {
+                com.example.harvestbook.feature.library.LibraryViewModel(
+                    getLibrary = container.getLibrary,
+                    addBookUseCase = container.addBook,
+                )
+            }
+            com.example.harvestbook.feature.library.LibraryScreen(
+                viewModel = vm,
+                onClickBook = { id -> navController.navigate(Routes.bookDetail(id)) },
+            )
+        }
         composable(Routes.SETTINGS) { Text("SETTINGS — todo") }
-        composable(Routes.BOOK_DETAIL) { Text("BOOK DETAIL — todo") }
+        composable(Routes.BOOK_DETAIL) { backStackEntry ->
+            val bookId = backStackEntry.arguments?.getString("bookId")?.toLongOrNull() ?: 0L
+            val vm = remember(bookId) {
+                com.example.harvestbook.feature.library.BookDetailViewModel(
+                    books = container.bookRepository,
+                    sessions = container.sessionRepository,
+                    bookId = bookId,
+                )
+            }
+            com.example.harvestbook.feature.library.BookDetailScreen(
+                viewModel = vm,
+                onBack = { navController.popBackStack() },
+            )
+        }
         composable(Routes.ATTRIBUTION) { Text("ATTRIBUTION — todo") }
     }
 }
