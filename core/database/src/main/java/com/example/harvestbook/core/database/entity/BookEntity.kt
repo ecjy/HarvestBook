@@ -10,4 +10,5 @@ data class BookEntity(
     val author: String? = null,
     val createdAt: Long,
     val coverUrl: String? = null,
+    val defaultPackageName: String? = null,
 )

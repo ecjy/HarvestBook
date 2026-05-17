@@ -7,8 +7,8 @@ import com.example.harvestbook.core.domain.model.Book
 import com.example.harvestbook.core.domain.model.ReadingSession
 import com.example.harvestbook.core.domain.model.TrackedApp
 
-fun BookEntity.toDomain() = Book(id, title, author, createdAt, coverUrl)
-fun Book.toEntity() = BookEntity(id, title, author, createdAt, coverUrl)
+fun BookEntity.toDomain() = Book(id, title, author, createdAt, coverUrl, defaultPackageName)
+fun Book.toEntity() = BookEntity(id, title, author, createdAt, coverUrl, defaultPackageName)
 
 fun ReadingSessionEntity.toDomain() = ReadingSession(
     id = id,

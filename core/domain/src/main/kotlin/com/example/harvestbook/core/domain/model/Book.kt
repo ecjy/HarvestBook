@@ -6,4 +6,5 @@ data class Book(
     val author: String?,
     val createdAt: Long,
     val coverUrl: String? = null,
+    val defaultPackageName: String? = null,
 )

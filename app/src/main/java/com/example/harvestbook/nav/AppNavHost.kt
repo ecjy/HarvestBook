@@ -95,6 +95,7 @@ fun AppNavHost() {
                         com.example.harvestbook.feature.library.BookDetailViewModel(
                             books = container.bookRepository,
                             sessions = container.sessionRepository,
+                            setDefaultApp = container.setBookDefaultApp,
                             bookId = bookId,
                         )
                     }
