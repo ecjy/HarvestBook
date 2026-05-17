@@ -15,3 +15,7 @@ build/
 .externalNativeBuild
 .cxx
 local.properties
+
+# Stray debug artefacts pulled from device
+/harvestbook.db
+/harvestbook.db-*
