@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.harvestbook.feature.onboarding.AppRow
 import com.example.harvestbook.feature.onboarding.OnboardingViewModel
 
@@ -90,7 +91,18 @@ private fun AppToggleRow(row: AppRow, onToggle: () -> Unit) {
                     .size(40.dp)
                     .clip(MaterialTheme.shapes.small)
                     .background(Color(android.graphics.Color.parseColor(row.preset.brandHex))),
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = row.preset.displayName.first().uppercaseChar().toString(),
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        fontSize = 18.sp,
+                        color = Color.White,
+                    ),
+                )
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(row.preset.displayName, style = MaterialTheme.typography.titleMedium)

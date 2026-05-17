@@ -2,7 +2,9 @@ package com.example.harvestbook.ui.settings
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,10 +15,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -53,9 +62,30 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 apps.forEach { app ->
                     Card(Modifier.fillMaxWidth()) {
                         Row(
-                            Modifier.padding(16.dp),
+                            Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            val brand = com.example.harvestbook.core.domain.model.AppPresets.ALL
+                                .firstOrNull { it.packageName == app.packageName }?.brandHex
+                                ?: "#7C5A3C"
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(Color(android.graphics.Color.parseColor(brand))),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = app.displayName.first().uppercaseChar().toString(),
+                                    color = Color.White,
+                                    style = TextStyle(
+                                        fontFamily = FontFamily.Serif,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 16.sp,
+                                    ),
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
                             Text(
                                 app.displayName,
                                 modifier = Modifier.weight(1f),
