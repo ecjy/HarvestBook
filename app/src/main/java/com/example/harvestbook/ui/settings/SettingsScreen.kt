@@ -86,13 +86,35 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Text("DEBUG", style = MaterialTheme.typography.labelLarge)
+            Text("BACKGROUND TRACKING", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(8.dp))
+            val batteryOptimized = viewModel.isBatteryOptimized()
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Battery optimization", Modifier.weight(1f))
+                        Text(if (batteryOptimized) "restricted ⚠" else "allowed ✓")
+                    }
+                    if (batteryOptimized) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Android restricts HarvestBook in the background, so reading sessions may only sync when you open the app. Tap below → Battery → Unrestricted.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        androidx.compose.material3.Button(
+                            onClick = { viewModel.openBatterySettings() },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Open battery settings") }
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
             val syncStatus by viewModel.syncStatus.collectAsState()
-            androidx.compose.material3.Button(
+            androidx.compose.material3.OutlinedButton(
                 onClick = { viewModel.syncNow() },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Sync reading sessions now") }
+            ) { Text("Sync now") }
             syncStatus?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(it, style = MaterialTheme.typography.bodyMedium)

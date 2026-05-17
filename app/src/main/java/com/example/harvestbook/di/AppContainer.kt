@@ -24,6 +24,8 @@ import com.example.harvestbook.core.domain.usecase.SaveManualSession
 import com.example.harvestbook.prefs.ActiveSessionPrefs
 import com.example.harvestbook.search.GoogleBooksClient
 import com.example.harvestbook.search.OpenLibraryClient
+import com.example.harvestbook.sync.Reconciler
+import com.example.harvestbook.util.BatteryOptimizationHelper
 import com.example.harvestbook.core.tracking.notification.AttributionNotifier
 import com.example.harvestbook.core.tracking.permission.UsagePermissionChecker
 import com.example.harvestbook.core.tracking.usage.UsageStatsReader
@@ -79,4 +81,16 @@ class AppContainer(context: Context) {
     val scheduler = ReconciliationScheduler(appContext)
     val onboardingPrefs = OnboardingPrefs(appContext)
     val installedAppLookup = InstalledAppLookup(appContext)
+
+    val reconciler = Reconciler(
+        usageReader = usageReader,
+        trackedApps = trackedAppRepository,
+        sessionRepo = sessionRepository,
+        reconcile = reconcileSessions,
+        notifier = attributionNotifier,
+        permission = permissionChecker,
+        clock = clock,
+    )
+
+    val batteryHelper = BatteryOptimizationHelper(appContext)
 }
