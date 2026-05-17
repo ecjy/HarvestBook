@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.harvestbook.core.domain.model.AppPreset
 import com.example.harvestbook.core.domain.model.AppPresets
@@ -72,7 +73,18 @@ fun AppChooserDialog(
                                             .size(32.dp)
                                             .clip(MaterialTheme.shapes.small)
                                             .background(Color(android.graphics.Color.parseColor(preset.brandHex))),
-                                    )
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            preset.displayName.first().uppercaseChar().toString(),
+                                            color = Color.White,
+                                            style = androidx.compose.ui.text.TextStyle(
+                                                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                                fontSize = 14.sp,
+                                            ),
+                                        )
+                                    }
                                     Spacer(Modifier.width(12.dp))
                                     Text(preset.displayName, style = MaterialTheme.typography.titleMedium)
                                 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,10 +64,28 @@ fun StopHardcopySheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-            Text("Save reading session", style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(8.dp))
-            Text(book?.title ?: "Hardcopy book", style = MaterialTheme.typography.titleMedium)
-            Text("$elapsedMin min", style = MaterialTheme.typography.bodyLarge)
+            Text("Save reading session", style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                com.example.harvestbook.feature.library.BookCover(
+                    title = book?.title ?: "Hardcopy",
+                    coverUrl = book?.coverUrl,
+                    width = 48.dp,
+                    height = 66.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(book?.title ?: "Hardcopy book", style = MaterialTheme.typography.titleMedium)
+                    book?.author?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("$elapsedMin min", style = MaterialTheme.typography.bodyLarge)
+                }
+            }
             Spacer(Modifier.height(16.dp))
 
             Text("Bookmark photo (optional)", style = MaterialTheme.typography.labelLarge)

@@ -57,12 +57,33 @@ fun ActiveSessionCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BlinkingDot()
                 Spacer(Modifier.width(8.dp))
-                Text("Reading", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "READING",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
             Spacer(Modifier.height(8.dp))
-            Text(book?.title ?: "Hardcopy book", style = MaterialTheme.typography.titleMedium)
-            book?.author?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.example.harvestbook.feature.library.BookCover(
+                    title = book?.title ?: "Hardcopy",
+                    coverUrl = book?.coverUrl,
+                    width = 44.dp,
+                    height = 60.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(book?.title ?: "Hardcopy book", style = MaterialTheme.typography.titleMedium)
+                    book?.author?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             Text(formatElapsed(elapsedMs), style = MaterialTheme.typography.displayMedium)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {

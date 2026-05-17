@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.harvestbook.feature.library.AddBookDialog
+import com.example.harvestbook.feature.library.BookCover
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,14 +80,22 @@ fun StartHardcopySheet(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
-                                Modifier.padding(12.dp),
+                                Modifier.padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 RadioButton(selected = isSelected, onClick = { viewModel.selectBook(book.id) })
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(4.dp))
+                                BookCover(title = book.title, coverUrl = book.coverUrl, width = 36.dp, height = 50.dp)
+                                Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(book.title, style = MaterialTheme.typography.titleMedium)
-                                    book.author?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                                    book.author?.let {
+                                        Text(
+                                            it,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                                 if (isDefault) Text("⭐", style = MaterialTheme.typography.labelSmall)
                             }
