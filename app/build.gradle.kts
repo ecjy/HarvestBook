@@ -35,7 +35,8 @@ android {
         create("release") {
             val storeFilePath = creds("BOOKLOG_KEYSTORE_PATH")
             if (storeFilePath != null) {
-                storeFile = file(storeFilePath)
+                // Resolve relative to repo root, not the :app module dir.
+                storeFile = rootProject.file(storeFilePath)
                 storePassword = creds("BOOKLOG_KEYSTORE_PASSWORD")
                 keyAlias = creds("BOOKLOG_KEY_ALIAS")
                 keyPassword = creds("BOOKLOG_KEY_PASSWORD")
