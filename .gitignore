@@ -19,3 +19,8 @@ local.properties
 # Stray debug artefacts pulled from device
 /harvestbook.db
 /harvestbook.db-*
+
+# Signing — never commit
+/keystore.properties
+*.jks
+*.keystore

@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinCompose)
 }
+
+// Load signing credentials from keystore.properties (gitignored) or env vars.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) load(f.inputStream())
+}
+fun creds(key: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(key)
 
 android {
     namespace = "com.example.harvestbook"
@@ -12,7 +22,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.harvestbook"
+        applicationId = "com.ecjy.booklog"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -21,13 +31,30 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFilePath = creds("BOOKLOG_KEYSTORE_PATH")
+            if (storeFilePath != null) {
+                storeFile = file(storeFilePath)
+                storePassword = creds("BOOKLOG_KEYSTORE_PASSWORD")
+                keyAlias = creds("BOOKLOG_KEY_ALIAS")
+                keyPassword = creds("BOOKLOG_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Only enable signing if creds are present (so local debug builds still work).
+            if (creds("BOOKLOG_KEYSTORE_PATH") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
