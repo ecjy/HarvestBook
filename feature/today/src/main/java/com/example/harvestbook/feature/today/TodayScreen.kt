@@ -36,6 +36,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
@@ -69,10 +70,13 @@ fun TodayScreen(
                                 com.example.harvestbook.feature.today.R.drawable.booklog_logo
                             ),
                             contentDescription = "Booklog",
-                            modifier = Modifier.size(32.dp),
+                            modifier = Modifier.size(36.dp),
                         )
-                        Spacer(Modifier.width(2.dp))
-                        Text("ooklog", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "ooklog",
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.offset(x = (-6).dp, y = 3.dp),
+                        )
                     }
                 },
                 actions = {
