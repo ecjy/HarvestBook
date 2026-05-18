@@ -111,6 +111,62 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 }
             }
             Spacer(Modifier.height(24.dp))
+            Text("DAILY GOAL", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(8.dp))
+            val goal by viewModel.goal.collectAsState(initial = com.example.harvestbook.prefs.DailyGoal(30, 18))
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Reading goal", Modifier.weight(1f))
+                        Text("${goal.minutes} min/day", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        listOf(15, 30, 45, 60, 90).forEach { mins ->
+                            val selected = goal.minutes == mins
+                            TextButton(
+                                onClick = { viewModel.setGoalMinutes(mins) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    "$mins",
+                                    color = if (selected) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = if (selected) MaterialTheme.typography.titleMedium
+                                        else MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Reminder", Modifier.weight(1f))
+                        Text(
+                            "%02d:00".format(goal.reminderHour),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        listOf(15, 17, 18, 20, 21).forEach { hour ->
+                            val selected = goal.reminderHour == hour
+                            TextButton(
+                                onClick = { viewModel.setGoalHour(hour) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    "${hour}h",
+                                    color = if (selected) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = if (selected) MaterialTheme.typography.titleMedium
+                                        else MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
             Text("PERMISSIONS", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))
             Card(Modifier.fillMaxWidth()) {

@@ -24,6 +24,7 @@ import com.example.harvestbook.core.domain.usecase.SaveManualSession
 import com.example.harvestbook.core.domain.usecase.SetBookDefaultApp
 import com.example.harvestbook.core.domain.usecase.UpdateSessionNotes
 import com.example.harvestbook.prefs.ActiveSessionPrefs
+import com.example.harvestbook.prefs.GoalPrefs
 import com.example.harvestbook.search.GoogleBooksClient
 import com.example.harvestbook.search.OpenLibraryClient
 import com.example.harvestbook.sync.Reconciler
@@ -68,7 +69,10 @@ class AppContainer(context: Context) {
     val setBookDefaultApp = SetBookDefaultApp(bookRepository)
     val updateSessionNotes = UpdateSessionNotes(sessionRepository)
     val markIntentToRead = com.example.harvestbook.core.domain.usecase.MarkIntentToRead(appStateRepository, clock)
+    val getReadingStats = com.example.harvestbook.core.domain.usecase.GetReadingStats(sessionRepository, clock)
     val activeSessionPrefs = ActiveSessionPrefs(appContext)
+    val goalPrefs = GoalPrefs(appContext)
+    val goalReminderScheduler = com.example.harvestbook.sync.GoalReminderScheduler(appContext)
 
     val bookSearch: BookSearchClient = CompositeBookSearch(
         primary = GoogleBooksClient(),

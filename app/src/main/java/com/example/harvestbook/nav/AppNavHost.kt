@@ -78,6 +78,15 @@ fun AppNavHost() {
                         onClickBook = { id -> navController.navigate(Routes.bookDetail(id)) },
                     )
                 }
+                composable(Routes.STATS) {
+                    val vm = remember {
+                        com.example.harvestbook.ui.stats.StatsViewModel(
+                            getStats = container.getReadingStats,
+                            goalPrefs = container.goalPrefs,
+                        )
+                    }
+                    com.example.harvestbook.ui.stats.StatsScreen(viewModel = vm)
+                }
                 composable(Routes.SETTINGS) {
                     val vm = remember {
                         com.example.harvestbook.ui.settings.SettingsViewModel(
@@ -85,6 +94,8 @@ fun AppNavHost() {
                             reconciler = container.reconciler,
                             batteryHelper = container.batteryHelper,
                             installedAppLookup = container.installedAppLookup,
+                            goalPrefs = container.goalPrefs,
+                            goalScheduler = container.goalReminderScheduler,
                             isUsageGranted = { container.permissionChecker.isGranted() },
                         )
                     }

@@ -2,6 +2,7 @@ package com.example.harvestbook.nav
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
@@ -22,6 +23,7 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 private val tabs = listOf(
     Tab(Routes.TODAY, "Today", Icons.AutoMirrored.Outlined.MenuBook),
     Tab(Routes.LIBRARY, "Bookshelves", Icons.Outlined.LibraryBooks),
+    Tab(Routes.STATS, "Stats", Icons.Outlined.BarChart),
     Tab(Routes.SETTINGS, "Settings", Icons.Outlined.WbSunny),
 )
 

@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.harvestbook.core.domain.model.AppPresets
 import com.example.harvestbook.core.domain.model.TrackedApp
 import com.example.harvestbook.core.domain.repository.TrackedAppRepository
+import com.example.harvestbook.prefs.DailyGoal
+import com.example.harvestbook.prefs.GoalPrefs
+import com.example.harvestbook.sync.GoalReminderScheduler
 import com.example.harvestbook.sync.Reconciler
 import com.example.harvestbook.util.BatteryOptimizationHelper
 import com.example.harvestbook.util.InstalledAppLookup
@@ -21,8 +24,23 @@ class SettingsViewModel(
     private val reconciler: Reconciler,
     private val batteryHelper: BatteryOptimizationHelper,
     private val installedAppLookup: InstalledAppLookup,
+    private val goalPrefs: GoalPrefs,
+    private val goalScheduler: GoalReminderScheduler,
     val isUsageGranted: () -> Boolean,
 ) : ViewModel() {
+
+    val goal: Flow<DailyGoal> = goalPrefs.observe()
+
+    fun setGoalMinutes(min: Int) {
+        viewModelScope.launch { goalPrefs.setMinutes(min) }
+    }
+
+    fun setGoalHour(hour: Int) {
+        viewModelScope.launch {
+            goalPrefs.setReminderHour(hour)
+            goalScheduler.schedule(hour)
+        }
+    }
 
     val apps: Flow<List<TrackedApp>> = trackedApps.observeAll().map { all ->
         val installed = installedAppLookup.installedPackages()

@@ -9,6 +9,7 @@ object Routes {
 
     const val TODAY = "today"
     const val LIBRARY = "library"
+    const val STATS = "stats"
     const val SETTINGS = "settings"
 
     const val BOOK_DETAIL = "book/{bookId}"

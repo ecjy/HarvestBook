@@ -9,6 +9,7 @@ import com.example.harvestbook.sync.ScreenOffReceiver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class HarvestBookApplication : Application(), Configuration.Provider {
     lateinit var container: AppContainer
@@ -31,5 +32,11 @@ class HarvestBookApplication : Application(), Configuration.Provider {
         val receiver = ScreenOffReceiver(appScope, container.reconciler)
         registerReceiver(receiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
         screenOffReceiver = receiver
+
+        // Schedule the daily goal reminder at the user's preferred hour.
+        appScope.launch {
+            val goal = container.goalPrefs.current()
+            container.goalReminderScheduler.schedule(goal.reminderHour)
+        }
     }
 }
