@@ -63,7 +63,17 @@ fun TodayScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Booklog", style = MaterialTheme.typography.titleLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(
+                                com.example.harvestbook.feature.today.R.drawable.booklog_logo
+                            ),
+                            contentDescription = "Booklog",
+                            modifier = Modifier.size(32.dp),
+                        )
+                        Spacer(Modifier.width(2.dp))
+                        Text("ooklog", style = MaterialTheme.typography.headlineMedium)
+                    }
                 },
                 actions = {
                     IconButton(onClick = onClickSettings) {
