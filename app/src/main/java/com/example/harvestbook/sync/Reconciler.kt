@@ -1,6 +1,7 @@
 package com.example.harvestbook.sync
 
 import android.util.Log
+import com.example.harvestbook.core.domain.repository.BookRepository
 import com.example.harvestbook.core.domain.repository.ReadingSessionRepository
 import com.example.harvestbook.core.domain.repository.TrackedAppRepository
 import com.example.harvestbook.core.domain.time.Clock
@@ -12,13 +13,15 @@ import com.example.harvestbook.core.tracking.usage.UsageStatsReader
 import kotlinx.coroutines.flow.first
 
 /**
- * Foreground reconciliation runner. Called from MainActivity.onResume to catch up
- * even when Samsung freezes WorkManager in the background.
+ * Foreground reconciliation runner. Called from MainActivity.onResume and from
+ * the screen-off receiver so the attribution notification surfaces close to
+ * real-time even when Samsung freezes WorkManager in the background.
  */
 class Reconciler(
     private val usageReader: UsageStatsReader,
     private val trackedApps: TrackedAppRepository,
     private val sessionRepo: ReadingSessionRepository,
+    private val bookRepo: BookRepository,
     private val reconcile: ReconcileSessions,
     private val notifier: AttributionNotifier,
     private val permission: UsagePermissionChecker,
@@ -36,10 +39,20 @@ class Reconciler(
         val detected = detector.detect(events)
         val inserted = reconcile(detected)
         Log.i("HarvestBook", "Reconciler: ${events.size} events, ${detected.size} sessions, $inserted new")
-        if (notifyNew && inserted > 0) {
+
+        if (notifyNew) {
+            // Re-notify every currently-unattributed session so the shade always
+            // reflects what's outstanding. Using sessionId as the notification ID
+            // means existing notifications get updated in-place rather than spammed.
             val unattributed = sessionRepo.observeUnconfirmed().first()
-            unattributed.takeLast(inserted).forEach { s ->
-                notifier.notify(s.id, s.packageName, s.endEpochMs - s.startEpochMs)
+            unattributed.forEach { s ->
+                val bookTitle = s.bookId?.let { bookRepo.getById(it)?.title }
+                notifier.notify(
+                    sessionId = s.id,
+                    packageName = s.packageName,
+                    durationMs = s.endEpochMs - s.startEpochMs,
+                    bookTitle = bookTitle,
+                )
             }
         }
         return inserted

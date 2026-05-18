@@ -59,7 +59,7 @@ class AppContainer(context: Context) {
     val trackedAppRepository: TrackedAppRepository = RoomTrackedAppRepository(database.trackedAppDao())
     val appStateRepository: AppStateRepository = RoomAppStateRepository(database.appStateDao())
 
-    val reconcileSessions = ReconcileSessions(sessionRepository)
+    val reconcileSessions = ReconcileSessions(sessionRepository, appStateRepository)
     val attributeSession = AttributeSession(sessionRepository, appStateRepository, clock)
     val getTodaySummary = GetTodaySummary(sessionRepository, bookRepository, clock)
     val getLibrary = GetLibrary(bookRepository, sessionRepository)
@@ -67,6 +67,7 @@ class AppContainer(context: Context) {
     val saveManualSession = SaveManualSession(sessionRepository, appStateRepository, clock)
     val setBookDefaultApp = SetBookDefaultApp(bookRepository)
     val updateSessionNotes = UpdateSessionNotes(sessionRepository)
+    val markIntentToRead = com.example.harvestbook.core.domain.usecase.MarkIntentToRead(appStateRepository, clock)
     val activeSessionPrefs = ActiveSessionPrefs(appContext)
 
     val bookSearch: BookSearchClient = CompositeBookSearch(
@@ -95,6 +96,7 @@ class AppContainer(context: Context) {
         usageReader = usageReader,
         trackedApps = trackedAppRepository,
         sessionRepo = sessionRepository,
+        bookRepo = bookRepository,
         reconcile = reconcileSessions,
         notifier = attributionNotifier,
         permission = permissionChecker,

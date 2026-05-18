@@ -1,6 +1,7 @@
 package com.example.harvestbook.core.domain.usecase
 
 import com.example.harvestbook.core.domain.model.ReadingSession
+import com.example.harvestbook.core.domain.repository.AppStateRepository
 import com.example.harvestbook.core.domain.repository.ReadingSessionRepository
 import kotlinx.coroutines.flow.first
 
@@ -12,6 +13,7 @@ data class DetectedSession(
 
 class ReconcileSessions(
     private val sessions: ReadingSessionRepository,
+    private val appState: AppStateRepository,
 ) {
     /** Returns count of newly-inserted sessions. */
     suspend operator fun invoke(detected: List<DetectedSession>): Int {
@@ -35,10 +37,14 @@ class ReconcileSessions(
                 }
                 continue
             }
+            // Pre-assign the last known book in this app (set when user tapped
+            // "Open in [App]" or last attributed a session in that app). User still
+            // confirms via the attribution sheet.
+            val preAssigned = appState.getLastBookId(d.packageName)
             sessions.insert(
                 ReadingSession(
                     id = 0L,
-                    bookId = null,
+                    bookId = preAssigned,
                     packageName = d.packageName,
                     startEpochMs = d.startEpochMs,
                     endEpochMs = d.endEpochMs,

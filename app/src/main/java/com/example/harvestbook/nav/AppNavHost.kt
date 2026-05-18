@@ -98,6 +98,7 @@ fun AppNavHost() {
                             sessions = container.sessionRepository,
                             setDefaultApp = container.setBookDefaultApp,
                             updateNotes = container.updateSessionNotes,
+                            markIntent = container.markIntentToRead,
                             bookId = bookId,
                         )
                     }

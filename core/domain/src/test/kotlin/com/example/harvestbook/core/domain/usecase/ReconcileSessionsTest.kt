@@ -10,7 +10,8 @@ class ReconcileSessionsTest {
 
     @Test fun insertsNewSessions_asUnconfirmed() = runTest {
         val repo = FakeSessionRepo()
-        val sut = ReconcileSessions(repo)
+        val app = FakeAppStateRepo()
+        val sut = ReconcileSessions(repo, app)
 
         val detected = listOf(
             DetectedSession("com.amazon.kindle", 1_000L, 1_500L),
@@ -26,7 +27,8 @@ class ReconcileSessionsTest {
 
     @Test fun skipsAlreadyKnownSessions() = runTest {
         val repo = FakeSessionRepo()
-        val sut = ReconcileSessions(repo)
+        val app = FakeAppStateRepo()
+        val sut = ReconcileSessions(repo, app)
         sut(listOf(DetectedSession("com.amazon.kindle", 1_000L, 1_500L)))
 
         val insertedSecondCall = sut(listOf(
@@ -40,7 +42,8 @@ class ReconcileSessionsTest {
 
     @Test fun perPackageIsolation() = runTest {
         val repo = FakeSessionRepo()
-        val sut = ReconcileSessions(repo)
+        val app = FakeAppStateRepo()
+        val sut = ReconcileSessions(repo, app)
         sut(listOf(DetectedSession("com.amazon.kindle", 1_000L, 1_500L)))
 
         val inserted = sut(listOf(
@@ -48,5 +51,28 @@ class ReconcileSessionsTest {
         ))
 
         assertEquals(1, inserted)
+    }
+
+    @Test fun preAssignsBookFromAppStateLastBookId() = runTest {
+        val repo = FakeSessionRepo()
+        val app = FakeAppStateRepo().apply {
+            setLastBookId("com.amazon.kindle", 42L, 0L)
+        }
+        val sut = ReconcileSessions(repo, app)
+
+        sut(listOf(DetectedSession("com.amazon.kindle", 1_000L, 2_000L)))
+
+        assertEquals(42L, repo.all[0].bookId)
+        assertFalse(repo.all[0].confirmed)
+    }
+
+    @Test fun noPreAssignWhenAppHasNoLastBook() = runTest {
+        val repo = FakeSessionRepo()
+        val app = FakeAppStateRepo()
+        val sut = ReconcileSessions(repo, app)
+
+        sut(listOf(DetectedSession("com.amazon.kindle", 1_000L, 2_000L)))
+
+        assertNull(repo.all[0].bookId)
     }
 }

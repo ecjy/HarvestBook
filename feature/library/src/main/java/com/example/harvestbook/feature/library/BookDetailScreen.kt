@@ -59,6 +59,9 @@ fun BookDetailScreen(viewModel: BookDetailViewModel, onBack: () -> Unit) {
     fun launchPackage(pkg: String) {
         val intent = context.packageManager.getLaunchIntentForPackage(pkg)
         if (intent != null) {
+            // Pre-assign this book as "expected" for the next reading session
+            // in that app, so we can auto-fill the attribution prompt.
+            viewModel.markReading(pkg)
             context.startActivity(intent)
         } else {
             scope.launch { snackbar.showSnackbar("Couldn't launch — app not installed?") }

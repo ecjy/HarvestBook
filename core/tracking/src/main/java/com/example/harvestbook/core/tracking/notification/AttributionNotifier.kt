@@ -9,7 +9,12 @@ import androidx.core.app.NotificationManagerCompat
 import com.example.harvestbook.core.domain.model.AppPresets
 
 class AttributionNotifier(private val context: Context) {
-    fun notify(sessionId: Long, packageName: String, durationMs: Long) {
+    fun notify(
+        sessionId: Long,
+        packageName: String,
+        durationMs: Long,
+        bookTitle: String? = null,
+    ) {
         NotificationChannels.ensureCreated(context)
 
         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -22,12 +27,25 @@ class AttributionNotifier(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val mins = durationMs / 60_000
+        val appName = displayName(packageName)
+        val title: String
+        val body: String
+        if (bookTitle != null) {
+            title = "📖 $mins min · $bookTitle"
+            body = "Tap to confirm or switch book"
+        } else {
+            title = "📖 $mins min in $appName"
+            body = "Tap to confirm which book"
+        }
+
         val notif = NotificationCompat.Builder(context, NotificationChannels.ATTRIBUTION)
             .setSmallIcon(android.R.drawable.ic_menu_agenda)
-            .setContentTitle("📖 ${durationMs / 60_000} min in ${displayName(packageName)}")
-            .setContentText("Tap to confirm which book")
+            .setContentTitle(title)
+            .setContentText(body)
             .setContentIntent(pi)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .build()
 
         NotificationManagerCompat.from(context).apply {
